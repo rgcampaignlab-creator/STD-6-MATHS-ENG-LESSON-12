@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mathematics - STD 6 (Part 2) — Lesson 12: Data Pictures</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { font-family: 'Nunito', sans-serif; background-color: #f0fdf4; color: #0f172a; }
+        .app-container { max-width: 800px; margin: 0 auto; min-height: 100vh; background-color: #ffffff; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06); position: relative; overflow-x: hidden; }
+        .screen { display: none; padding: 20px; animation: fadeIn 0.3s ease-in-out; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .btn-main { padding: 12px 20px; border-radius: 12px; font-weight: bold; font-size: 1.02rem; transition: all 0.2s; display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; color: white; box-shadow: 0 4px 0 rgba(0,0,0,0.2); text-align: left; }
+        .btn-main:active { transform: translateY(4px); box-shadow: none; }
+        .btn-action { background-color: #10b981; color: white; padding: 10px 20px; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 0 #059669; transition: all 0.2s; cursor: pointer; }
+        .btn-action:active { transform: translateY(4px); box-shadow: none; }
+        .header { background-color: #047857; color: white; padding: 16px; display: flex; justify-content: space-between; align-items: center; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .header h1 { font-size: 1.15rem; font-weight: 700; margin: 0; }
+        .back-btn { background: rgba(255,255,255,0.2); border: none; color: white; font-size: 1.2rem; cursor: pointer; padding: 4px 12px; border-radius: 8px; }
+        .category-card { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px; padding: 16px; margin-bottom: 20px; }
+        .category-title { font-size: 1.15rem; font-weight: 700; color: #0f172a; margin-bottom: 16px; border-bottom: 2px dashed #cbd5e1; padding-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .content-card { background-color: #ffffff; border: 2px solid #a7f3d0; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .shape-btn, .match-item, .quiz-opt { padding: 12px; background-color: #f1f5f9; border: 2px solid #cbd5e1; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s; }
+        .shape-btn:hover, .quiz-opt:hover { background-color: #e2e8f0; }
+        .match-item.selected { background-color: #bae6fd; border-color: #0284c7; }
+        .match-item.matched { background-color: #bbf7d0; border-color: #16a34a; color: #16a34a; cursor: default; }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background-color: #1e293b; color: white; padding: 12px 24px; border-radius: 8px; z-index: 1000; display: none; opacity: 0; transition: opacity 0.3s; font-weight: bold; max-width: 90%; text-align:center; }
+        .toast.show { display: block; opacity: 1; }
+        input.game-input { width: 100%; padding: 10px; border: 2px solid #cbd5e1; border-radius: 8px; font-size: 1.1rem; text-align: center; font-weight: bold; margin-bottom: 10px; }
+        input.game-input:focus { outline: none; border-color: #10b981; }
+        .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .memory-card { aspect-ratio: 1; background-color: #3b82f6; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: transparent; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 0 #2563eb; padding:2px; text-align:center; }
+        .memory-card.revealed, .memory-card.matched { background-color: #ffffff; color: #1f2937; border: 2px solid #3b82f6; transform: rotateY(180deg); box-shadow: none; }
+        .memory-card.matched { background-color: #d1fae5; border-color: #059669; }
+        .memory-card .content { transform: rotateY(180deg); }
+        .step-item { padding: 12px; background-color: #f1f5f9; border: 2px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px; cursor: pointer; font-weight: bold; }
+        .step-item.correct { background-color: #bbf7d0; border-color: #16a34a; }
+        .sort-item { padding: 10px; background-color: #f8fafc; border: 2px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+        .game-tile { padding: 14px 10px; border-radius: 12px; font-weight: bold; font-size: 0.92rem; color: white; text-align:center; box-shadow: 0 4px 0 rgba(0,0,0,0.2); cursor:pointer; transition: all .15s; }
+        .game-tile:active { transform: translateY(4px); box-shadow:none; }
+        table.data-tbl { width:100%; border-collapse: collapse; text-align:center; }
+        table.data-tbl th, table.data-tbl td { border: 2px solid #94a3b8; padding: 6px; font-size:0.9rem; }
+        table.data-tbl th { background:#d1fae5; }
+        @media print { .no-print { display:none !important; } .screen { display:block !important; } }
+
+    </style>
+</head>
+<body>
+<div class="app-container">
+
+    <div id="homeScreen" class="screen active">
+        <div class="text-center mb-6 pt-2">
+            <h1 class="text-3xl font-bold text-emerald-800 mb-1">Mathematics - STD 6 (Part 2)</h1>
+            <p class="text-emerald-600 font-bold mb-3">Lesson 12: Data Pictures</p>
+        </div>
+        <div class="category-card border-blue-200">
+            <h3 class="category-title text-blue-800">📊 1. Bar Charts and Line Graphs</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <button class="btn-main bg-blue-500" onclick="showScreen('learnScreen')"><span class="text-2xl">📖</span> Study Notes</button>
+                <button class="btn-main bg-cyan-500" onclick="initChartType(); showScreen('chartTypeScreen')"><span class="text-2xl">🔍</span> Identify the Chart</button>
+                <button class="btn-main bg-sky-500" onclick="initTempRead(); showScreen('tempReadScreen')"><span class="text-2xl">🧮</span> Read the Temperature</button>
+            </div>
+        </div>
+        <div class="category-card border-orange-200">
+            <h3 class="category-title text-orange-800">📈 2. Practice Reading</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <button class="btn-main bg-orange-500" onclick="initGraphQ(); showScreen('graphQScreen')"><span class="text-2xl">📉</span> Graph Questions</button>
+                <button class="btn-main bg-amber-500" onclick="initChartTF(); showScreen('chartTFScreen')"><span class="text-2xl">✅</span> True or False</button>
+            </div>
+        </div>
+        <div class="category-card border-pink-200">
+            <h3 class="category-title text-pink-800">🎮 3. Game Zone</h3>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                <div class="game-tile bg-red-500" onclick="startGame('tf')">✅ True or False Blitz</div>
+                <div class="game-tile bg-blue-500" onclick="startGame('mcq')">⚡ Speed MCQ Round</div>
+                <div class="game-tile bg-green-500" onclick="startGame('num')">🔢 Number Rush</div>
+                <div class="game-tile bg-purple-500" onclick="startGame('fib')">✏️ Fill in the Blanks</div>
+                <div class="game-tile bg-orange-500" onclick="startGame('rapid')">🔥 Rapid Fire Round</div>
+                <div class="game-tile bg-teal-500" onclick="startGame('est')">📊 Data Estimate Challenge</div>
+                <div class="game-tile bg-rose-600" onclick="startGame('boss')">👑 Final Challenge</div>
+                <div class="game-tile bg-indigo-500" onclick="initMemory(); showScreen('memoryGameScreen')">🃏 Memory Match</div>
+                <div class="game-tile bg-cyan-600" onclick="initSeq(); showScreen('seqGameScreen')">🔀 Fix the Order</div>
+                <div class="game-tile bg-amber-600" onclick="initSort(); showScreen('sortGameScreen')">🧺 Sorting</div>
+            </div>
+        </div>
+        <div class="category-card border-emerald-200">
+            <h3 class="category-title text-emerald-800">📝 4. Assessment Corner</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <button class="btn-main bg-teal-500" onclick="initQuiz(); showScreen('quizScreen')"><span class="text-2xl">❓</span> Mega Quiz</button>
+                <button class="btn-main bg-lime-500" onclick="showScreen('matchScreen')"><span class="text-2xl">🔗</span> Match the Pairs</button>
+                <button class="btn-main bg-green-500" onclick="showScreen('modelQPScreen')"><span class="text-2xl">📋</span> Model Question Paper</button>
+                <button class="btn-main bg-emerald-600" onclick="showScreen('unitTestScreen')"><span class="text-2xl">📄</span> Unit Test</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="learnScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅ Home</button><h1>Study Notes</h1></div>
+
+        <div class="content-card">
+            <h3 class="text-xl font-bold text-blue-700 mb-2">Bar graph (bar chart)</h3>
+            <ul class="list-disc pl-5 text-sm mb-3 space-y-1">
+                <li>Numbers can be shown as tables or as pictures. A picture that uses rectangles is a <b>bar graph</b> or <b>bar chart</b>.</li>
+                <li>The height of each bar stands for a value. Bar graphs are good for comparing groups.</li>
+                <li>The Class 6 book gives Delhi’s maximum temperature in 2024, month by month.</li>
+            </ul>
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-sm font-semibold text-blue-900">Jan 25°, Feb 30°, Mar 36°, Apr 42°, May 44°, Jun 41°. The peak is May, 44°C.</div>
+        </div>
+        <div class="content-card">
+            <h3 class="text-xl font-bold text-orange-700 mb-2">Line graph (line chart)</h3>
+            <ul class="list-disc pl-5 text-sm mb-3 space-y-1">
+                <li>Mark months on a horizontal line and temperatures on a vertical line.</li>
+                <li>Instead of bars, mark a <b>point</b> above each month and <b>join the points</b>. That picture is a <b>line graph</b>.</li>
+                <li>A line graph shows change with time at a glance: the high rises till May, stays 37° in July and August, then falls to 24° in December.</li>
+            </ul>
+        </div>
+        <div class="content-card">
+            <h3 class="text-xl font-bold text-purple-700 mb-2">Two sets on one picture</h3>
+            <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Max and min temperature can be drawn in two colours on the same axes.</li>
+                <li>In cricket, total runs after each over are joined as a line graph. <b>Red dots</b> mark overs in which a wicket was lost.</li>
+                <li>2025 ICC Champions Trophy example: New Zealand 251 for 7 in 50 overs; India 254 for 6 before 50 overs — India won.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="chartTypeScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>Identify the Chart</h1><div id="ctProgress" class="font-bold bg-white text-emerald-700 px-3 py-1 rounded-lg">1/6</div></div>
+        <div class="content-card min-h-[220px] flex flex-col justify-center">
+            <h3 id="ctQuestionText" class="font-bold text-lg mb-6 text-gray-800 leading-relaxed text-center"></h3>
+            <div id="ctOptions" class="grid grid-cols-1 gap-3"></div>
+        </div>
+    </div>
+
+    <div id="tempReadScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>Read the Temperature</h1><div id="trProgress" class="font-bold bg-white text-emerald-700 px-3 py-1 rounded-lg">1/8</div></div>
+        <div class="content-card">
+            <p class="text-center font-bold text-gray-600 text-sm mb-3">Highest temperature in Delhi, 2024 (°C)</p>
+            <table class="data-tbl mb-4"><tr><th>Month</th><th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>May</th><th>Jun</th></tr><tr><td>°C</td><td>25</td><td>30</td><td>36</td><td>42</td><td>44</td><td>41</td></tr></table>
+            <h3 id="trQuestionText" class="font-bold text-lg mb-6 text-gray-800 text-center"></h3>
+            <input type="text" id="trInput" class="game-input text-xl" placeholder="Answer">
+            <button class="btn-action w-full py-3" onclick="checkTempRead()">Check</button>
+            <p id="trMsg" class="font-bold mt-3 text-center"></p>
+        </div>
+    </div>
+
+    <div id="graphQScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>Graph Questions</h1><div id="gqProgress" class="font-bold bg-white text-emerald-700 px-3 py-1 rounded-lg">1/6</div></div>
+        <div class="content-card">
+            <p class="text-center font-bold text-gray-600 text-sm mb-3">Later months (°C)</p>
+            <table class="data-tbl mb-4"><tr><th>Jul</th><th>Aug</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dec</th></tr><tr><td>37</td><td>37</td><td>36</td><td>33</td><td>26</td><td>24</td></tr></table>
+            <h3 id="gqQuestionText" class="font-bold text-lg mb-6 text-gray-800 text-center"></h3>
+            <div id="gqOptions" class="grid grid-cols-1 gap-3"></div>
+        </div>
+    </div>
+
+    <div id="chartTFScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>True or False</h1><div id="cfProgress" class="font-bold bg-white text-emerald-700 px-3 py-1 rounded-lg">1/6</div></div>
+        <div class="content-card text-center">
+            <h3 id="cfQuestionText" class="font-bold text-lg mb-6 text-gray-800"></h3>
+            <div class="flex gap-3 justify-center">
+                <button class="quiz-opt flex-1 py-4" onclick="checkChartTF(true)">True ✅</button>
+                <button class="quiz-opt flex-1 py-4" onclick="checkChartTF(false)">False ❌</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="gameEngineScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1 id="geTitle">Game</h1><div id="geProgress" class="font-bold bg-white text-emerald-700 px-3 py-1 rounded-lg">1/6</div></div>
+        <div class="content-card min-h-[280px] flex flex-col justify-center">
+            <div id="geQuestionArea" class="text-center">
+                <h3 id="geQuestionText" class="font-bold text-xl mb-6 text-gray-800 leading-relaxed"></h3>
+                <div id="geTFArea" class="hidden flex gap-3 justify-center mb-2">
+                    <button class="quiz-opt flex-1 py-4" onclick="geAnswerTF(true)">True ✅</button>
+                    <button class="quiz-opt flex-1 py-4" onclick="geAnswerTF(false)">False ❌</button>
+                </div>
+                <div id="geMCQArea" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                <div id="geInputArea" class="hidden">
+                    <input type="text" id="geInput" class="game-input text-xl" placeholder="Type your answer">
+                    <button class="btn-action w-full py-3" onclick="geAnswerInput()">Submit</button>
+                </div>
+            </div>
+            <div id="geResultArea" style="display:none;" class="text-center py-4">
+                <div class="text-6xl mb-4">🎮</div>
+                <h2 class="text-2xl font-bold text-emerald-600 mb-3">Completed!</h2>
+                <p class="text-xl font-bold mb-6 text-gray-700">Score: <span id="geFinalScore" class="text-3xl text-blue-600 mx-2">0</span> / <span id="geFinalTotal">0</span></p>
+                <button class="btn-action w-full py-3 text-lg" onclick="startGame(geKey)">Play Again 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="memoryGameScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>Memory Match</h1></div>
+        <div class="content-card text-center">
+            <p class="font-bold text-gray-700 mb-4">Flip the cards and find the pairs!</p>
+            <div class="memory-grid" id="memoryGrid"></div>
+            <div class="flex justify-between items-center mt-4">
+                <p id="memoryMoves" class="font-bold text-emerald-600 text-lg">Moves: 0</p>
+                <button class="btn-action" onclick="initMemory()">Again 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="seqGameScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>Fix the Order</h1></div>
+        <div class="content-card">
+            <p id="seqPrompt" class="font-bold text-gray-700 mb-4 text-center"></p>
+            <div id="seqSteps"></div>
+            <p id="seqMsg" class="text-center font-bold mt-3 text-emerald-700"></p>
+            <button class="btn-action w-full mt-4" onclick="initSeq()">Try Again 🔄</button>
+        </div>
+    </div>
+
+    <div id="sortGameScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>Sorting</h1></div>
+        <div class="content-card">
+            <p id="sortPrompt" class="font-bold text-gray-700 mb-4 text-center"></p>
+            <div id="sortList" class="space-y-2"></div>
+            <p id="sortScoreMsg" class="text-center font-bold mt-3"></p>
+            <button class="btn-action w-full mt-4" onclick="initSort()">Try Again 🔄</button>
+        </div>
+    </div>
+
+    <div id="matchScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>Match the Pairs</h1></div>
+        <div class="content-card">
+            <p class="text-center mb-6 font-bold text-gray-700 text-lg">Match each term with its meaning</p>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="flex flex-col gap-3" id="match-left">
+                    <div class="match-item" data-id="bar" onclick="selectMatchItem('left', this)">Bar graph</div>
+                    <div class="match-item" data-id="line" onclick="selectMatchItem('left', this)">Line graph</div>
+                    <div class="match-item" data-id="may" onclick="selectMatchItem('left', this)">Delhi May 2024</div>
+                    <div class="match-item" data-id="nz" onclick="selectMatchItem('left', this)">New Zealand 50 overs</div>
+                    <div class="match-item" data-id="red" onclick="selectMatchItem('left', this)">Red dots on a cricket graph</div>
+                    
+                </div>
+                <div class="flex flex-col gap-3" id="match-right">
+                    <div class="match-item" data-id="bar" onclick="selectMatchItem('right', this)">Rectangles for values</div>
+                    <div class="match-item" data-id="line" onclick="selectMatchItem('right', this)">Points joined by segments</div>
+                    <div class="match-item" data-id="may" onclick="selectMatchItem('right', this)">44°C</div>
+                    <div class="match-item" data-id="nz" onclick="selectMatchItem('right', this)">251 for 7</div>
+                    <div class="match-item" data-id="red" onclick="selectMatchItem('right', this)">Wickets lost</div>
+                    
+                </div>
+            </div>
+            <button class="btn-action w-full mt-6 py-3" onclick="resetMatch()">Start Again 🔄</button>
+        </div>
+    </div>
+
+    <div id="quizScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>Mega Quiz</h1><div id="quizProgress" class="font-bold bg-white text-emerald-700 px-3 py-1 rounded-lg">1/10</div></div>
+        <div class="content-card min-h-[300px] flex flex-col justify-center">
+            <div id="quizQuestionArea">
+                <h3 id="questionText" class="font-bold text-xl mb-8 text-gray-800 leading-relaxed">Loading question...</h3>
+                <div id="optionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+            <div id="quizResultArea" style="display:none;" class="text-center py-4">
+                <div class="text-7xl mb-4">🏆</div>
+                <h2 class="text-3xl font-bold text-emerald-600 mb-3">Quiz Completed!</h2>
+                <p class="text-xl font-bold mb-8 text-gray-700">Your score: <span id="finalScore" class="text-4xl text-blue-600 mx-2">0</span> / 10</p>
+                <button class="btn-action w-full py-4 text-xl" onclick="initQuiz()">Play Again 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modelQPScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>Model Question Paper</h1></div>
+        <div class="content-card">
+            <div class="text-center mb-5 border-b-2 border-gray-300 pb-2">
+                <h2 class="text-2xl font-bold text-emerald-800">Model Question Paper - Mathematics</h2>
+                <p class="font-bold text-gray-500">Class 6 | Lesson 12: Data Pictures | Time: 45 minutes</p>
+            </div>
+            <ol class="list-decimal ml-5 space-y-3 text-gray-800 text-[15px]">
+                <li>What is a bar graph?</li>
+                <li>What is a line graph? How is it drawn?</li>
+                <li>Which month had Delhi’s highest temperature in the table?</li>
+                <li>By how many degrees did the high rise from March to April (36 to 42)?</li>
+                <li>Name two consecutive months with the same high (37°C).</li>
+                <li>What do red dots mean on the cricket line graph?</li>
+                <li>New Zealand’s score in the example?</li>
+                <li>India’s score in the example?</li>
+                <li>Which chart is better for change over time?</li>
+                <li>How can two data sets be shown together?</li>
+            </ol>
+            <button class="btn-action w-full mt-8 py-3 text-lg" onclick="document.getElementById('modelAnswers').classList.toggle('hidden')">Show Answers 👁️</button>
+            <div id="modelAnswers" class="mt-6 p-5 bg-green-50 rounded-xl hidden border-2 border-green-200 text-green-900 text-sm">
+                <h4 class="font-bold mb-3 text-xl border-b border-green-300 pb-2">Answers:</h4>
+                <ol class="list-decimal ml-5 space-y-1.5">
+                    <li>A picture of numbers using rectangular bars.</li>
+                    <li>Points above each time mark, joined by line segments.</li>
+                    <li>May, 44°C.</li>
+                    <li>6°.</li>
+                    <li>July and August.</li>
+                    <li>Overs in which a wicket was lost.</li>
+                    <li>251 for 7 in 50 overs.</li>
+                    <li>254 for 6 in 49 overs.</li>
+                    <li>A line graph.</li>
+                    <li>Draw them in two colours on the same axes.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div id="unitTestScreen" class="screen">
+        <div class="header no-print"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>Unit Test</h1></div>
+        <div class="flex gap-3 mb-6 no-print px-4">
+            <button class="flex-1 bg-blue-100 text-blue-700 py-3 rounded-xl font-bold border border-blue-300 shadow-sm hover:bg-blue-200 transition" onclick="window.print()">🖨️ Print</button>
+            <button class="flex-1 bg-red-100 text-red-700 py-3 rounded-xl font-bold border border-red-300 shadow-sm hover:bg-red-200 transition" onclick="downloadPDF()">⬇️ Download PDF</button>
+        </div>
+        <div class="content-card mx-4 bg-white" id="printableQP" style="padding: 20px; font-size:12.5px; line-height:1.5;">
+            <div class="text-center mb-4 border-b-2 border-black pb-2">
+                <h2 class="text-xl font-bold uppercase tracking-wide">UNIT TEST</h2>
+                <h3 class="font-bold mt-1 text-base">Mathematics - Class 6 | Lesson 12: Data Pictures</h3>
+                <p class="text-[11px] text-gray-600 mt-1">Time: 45 minutes | Total: 40 marks</p>
+            </div>
+            <ol class="list-decimal ml-5 space-y-3">
+                <li>Explain bar graph vs line graph. (4)</li>
+                <li>Draw a bar sketch of Jan–Jun highs: 25,30,36,42,44,41. (4)</li>
+                <li>From the table, which month is hottest? Coldest of those six? (4)</li>
+                <li>Rise from Jan to May. (4)</li>
+                <li>July to December: which two months have the same high? (4)</li>
+                <li>What can we read from a cricket line graph besides the final score? (4)</li>
+                <li>NZ 251/7 vs India 254/6 — who won and how? (4)</li>
+                <li>How does LibreOffice Calc help? (4)</li>
+                <li>Why join points instead of drawing bars for temperature through the year? (4)</li>
+                <li>Make a made-up 5-subject marks table and say which picture you would draw. (4)</li>
+            </ol>
+            <div class="mt-6 text-center font-bold text-gray-500">***</div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Message</div>
+</div>
+
+<script>
+    function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo({top:0, behavior:'smooth'}); }
+    function showToast(msg, duration=2500, isSuccess=true) { const t = document.getElementById('toast'); t.innerText = msg; t.style.backgroundColor = isSuccess ? '#10b981' : '#ef4444'; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), duration); }
+
+    const ctData = [{"q": "A bar graph uses:", "options": ["Only points", "Rectangles", "Circles only", "Letters"], "ans": 1}, {"q": "A line graph is drawn by:", "options": ["Joining points", "Drawing only bars", "Colouring a map", "Counting wickets only"], "ans": 0}, {"q": "Hottest month in the Delhi table (Jan–Jun):", "options": ["January", "April", "May", "June"], "ans": 2}, {"q": "May high was:", "options": ["42°C", "44°C", "41°C", "36°C"], "ans": 1}, {"q": "Red dots on the cricket graph mark:", "options": ["Fours", "Wickets", "No-balls", "Drinks"], "ans": 1}, {"q": "Best picture for change with time:", "options": ["Line graph", "Only a paragraph", "A cube", "A protractor"], "ans": 0}];
+    let ctIdx=0;
+    function initChartType(){ ctIdx=0; loadCt(); }
+    function loadCt(){
+        document.getElementById('ctProgress').innerText = `${ctIdx+1}/${ctData.length}`;
+        const d = ctData[ctIdx];
+        document.getElementById('ctQuestionText').innerText = d.q;
+        const og = document.getElementById('ctOptions'); og.innerHTML='';
+        d.options.forEach((opt,i)=>{ const btn=document.createElement('button'); btn.className='quiz-opt py-3 text-base border-2'; btn.innerText=opt; btn.onclick=()=>checkCt(i,btn); og.appendChild(btn); });
+    }
+    function checkCt(i,btn){
+        const cIdx = ctData[ctIdx].ans; const btns = document.querySelectorAll('#ctOptions .quiz-opt'); btns.forEach(b=>b.disabled=true);
+        if (i===cIdx) { btn.classList.add('bg-green-100','border-green-500'); showToast('Correct! ✅',900); }
+        else { btn.classList.add('bg-red-100','border-red-500'); btns[cIdx].classList.add('bg-green-100','border-green-500'); showToast('Wrong!',900,false); }
+        ctIdx++;
+        setTimeout(()=>{ if (ctIdx<ctData.length) loadCt(); else { document.getElementById('ctQuestionText').innerText='All questions completed! 🏆'; document.getElementById('ctOptions').innerHTML=''; } }, 1300);
+    }
+    initChartType();
+
+    const trData = [{"q": "January high?", "ans": ["25"]}, {"q": "May high?", "ans": ["44"]}, {"q": "June high?", "ans": ["41"]}, {"q": "Rise March to April?", "ans": ["6"]}, {"q": "Hottest month name?", "ans": ["may"]}, {"q": "February high?", "ans": ["30"]}, {"q": "Is May hotter than June?", "ans": ["yes", "y"]}, {"q": "44 − 25 = ?", "ans": ["19"]}];
+    let trIdx=0;
+    function initTempRead(){ trIdx=0; document.getElementById('trMsg').innerText=''; loadTr(); }
+    function loadTr(){
+        document.getElementById('trProgress').innerText = `${trIdx+1}/${trData.length}`;
+        document.getElementById('trQuestionText').innerText = trData[trIdx].q;
+        document.getElementById('trInput').value='';
+    }
+    function checkTempRead(){
+        const item = trData[trIdx];
+        const v = document.getElementById('trInput').value.trim().toLowerCase().replace(/\s/g,'');
+        let ok=false;
+        item.ans.forEach(a=>{ const as=String(a).toLowerCase().replace(/\s/g,''); if (as===v) ok=true; const af=parseFloat(a), vf=parseFloat(v); if(!isNaN(af)&&!isNaN(vf)&&Math.abs(af-vf)<0.5) ok=true; });
+        if (ok) { showToast('Correct! ✅'); }
+        else showToast(`Incorrect. Answer: ${item.ans[0]}`, 2200, false);
+        trIdx++;
+        setTimeout(()=>{ if (trIdx<trData.length) loadTr(); else document.getElementById('trMsg').innerText='All questions completed! 🏆'; }, 1300);
+    }
+    initTempRead();
+
+    const gqData = [{"q": "July high:", "options": ["37", "36", "33", "24"], "ans": 0}, {"q": "August high:", "options": ["37", "36", "33", "24"], "ans": 0}, {"q": "December high:", "options": ["24", "26", "33", "37"], "ans": 0}, {"q": "November high:", "options": ["26", "24", "36", "44"], "ans": 0}, {"q": "Two months both 37°C:", "options": ["Jul and Aug", "Jan and Feb", "May and Jun", "Nov and Dec"], "ans": 0}, {"q": "Coolest of Jul–Dec:", "options": ["December", "July", "August", "September"], "ans": 0}];
+    let gqIdx=0;
+    function initGraphQ(){ gqIdx=0; loadGq(); }
+    function loadGq(){
+        document.getElementById('gqProgress').innerText = `${gqIdx+1}/${gqData.length}`;
+        const d = gqData[gqIdx];
+        document.getElementById('gqQuestionText').innerText = d.q;
+        const og = document.getElementById('gqOptions'); og.innerHTML='';
+        d.options.forEach((opt,i)=>{ const btn=document.createElement('button'); btn.className='quiz-opt py-3 text-base border-2'; btn.innerText=opt; btn.onclick=()=>checkGq(i,btn); og.appendChild(btn); });
+    }
+    function checkGq(i,btn){
+        const cIdx = gqData[gqIdx].ans; const btns = document.querySelectorAll('#gqOptions .quiz-opt'); btns.forEach(b=>b.disabled=true);
+        if (i===cIdx) { btn.classList.add('bg-green-100','border-green-500'); showToast('Correct! ✅',900); }
+        else { btn.classList.add('bg-red-100','border-red-500'); btns[cIdx].classList.add('bg-green-100','border-green-500'); showToast('Wrong!',900,false); }
+        gqIdx++;
+        setTimeout(()=>{ if (gqIdx<gqData.length) loadGq(); else { document.getElementById('gqQuestionText').innerText='All questions completed! 🏆'; document.getElementById('gqOptions').innerHTML=''; } }, 1300);
+    }
+    initGraphQ();
+
+    const cfData = [{"q": "A bar graph uses rectangles.", "ans": true}, {"q": "A line graph joins points.", "ans": true}, {"q": "Delhi’s May high was 25°C.", "ans": false}, {"q": "July and August had the same high of 37°C.", "ans": true}, {"q": "Red dots can mark wickets.", "ans": true}, {"q": "India scored fewer runs than New Zealand in the example.", "ans": false}];
+    let cfIdx=0;
+    function initChartTF(){ cfIdx=0; loadCf(); }
+    function loadCf(){
+        document.getElementById('cfProgress').innerText = `${cfIdx+1}/${cfData.length}`;
+        document.getElementById('cfQuestionText').innerText = cfData[cfIdx].q;
+    }
+    function checkChartTF(guess){
+        const ans = cfData[cfIdx].ans;
+        if (guess===ans) showToast('Correct! ✅',900); else showToast('Wrong!',900,false);
+        cfIdx++;
+        setTimeout(()=>{ if (cfIdx<cfData.length) loadCf(); else document.getElementById('cfQuestionText').innerText='All questions completed! 🏆'; }, 1300);
+    }
+    initChartTF();
+
+    const GAMES = {"tf": {"title": "True or False Blitz", "type": "tf", "data": [{"q": "A bar graph uses rectangles.", "ans": true}, {"q": "A line graph joins points.", "ans": true}, {"q": "May high was 25°C.", "ans": false}, {"q": "July and August were both 37°C.", "ans": true}, {"q": "Red dots can mark wickets.", "ans": true}, {"q": "India scored fewer than NZ in the example.", "ans": false}, {"q": "Temperature rose from January to May.", "ans": true}, {"q": "Two colours can show two data sets.", "ans": true}]}, "mcq": {"title": "Speed MCQ Round", "type": "mcq", "data": [{"q": "Jan high:", "options": ["25", "30", "36", "44"], "ans": 0}, {"q": "May high:", "options": ["44", "42", "41", "36"], "ans": 0}, {"q": "Apr − Mar:", "options": ["6", "4", "8", "2"], "ans": 0}, {"q": "Dec high:", "options": ["24", "26", "33", "37"], "ans": 0}, {"q": "NZ score:", "options": ["251 for 7", "254 for 6", "250 all out", "200 for 3"], "ans": 0}, {"q": "India overs:", "options": ["49", "50", "20", "10"], "ans": 0}]}, "num": {"title": "Number Rush", "type": "text", "data": [{"q": "42 − 36 = ?", "ans": ["6"]}, {"q": "44 − 25 = ?", "ans": ["19"]}, {"q": "44 − 41 = ?", "ans": ["3"]}, {"q": "37 − 24 = ?", "ans": ["13"]}, {"q": "254 − 251 = ?", "ans": ["3"]}, {"q": "50 − 49 = ?", "ans": ["1"]}]}, "fib": {"title": "Fill in the Blanks", "type": "text", "data": [{"q": "A picture with rectangles is a _____ graph.", "ans": ["bar"]}, {"q": "Joined points make a _____ graph.", "ans": ["line"]}, {"q": "Hottest month in the first table is _____.", "ans": ["may"]}, {"q": "May high was _____ °C.", "ans": ["44"]}, {"q": "Red dots mark _____.", "ans": ["wickets", "wicket"]}, {"q": "NZ scored _____ for 7.", "ans": ["251"]}]}, "rapid": {"title": "Rapid Fire Round", "type": "mcq", "data": [{"q": "Feb high:", "options": ["30", "25", "36", "44"], "ans": 0}, {"q": "Jun high:", "options": ["41", "44", "42", "25"], "ans": 0}, {"q": "Oct high:", "options": ["33", "36", "26", "24"], "ans": 0}, {"q": "India wickets:", "options": ["6", "7", "10", "0"], "ans": 0}, {"q": "NZ wickets:", "options": ["7", "6", "5", "11"], "ans": 0}, {"q": "Peak month:", "options": ["May", "June", "January", "December"], "ans": 0}]}, "est": {"title": "Data Estimate Challenge", "type": "mcq", "data": [{"q": "A steep rise on a line graph means the value:", "options": ["grew quickly", "fell", "stayed", "is a bar"], "ans": 0}, {"q": "Comparing five classes’ totals suits a:", "options": ["bar chart", "protractor", "cube", "percent only"], "ans": 0}, {"q": "Two colours on one chart can show:", "options": ["max and min", "only one month", "a cube", "an angle"], "ans": 0}, {"q": "After May the Delhi high generally:", "options": ["fell", "rose forever", "stayed 44", "became 0"], "ans": 0}, {"q": "A flatter cricket line means scoring was:", "options": ["slower", "faster", "a wicket each ball", "impossible"], "ans": 0}]}, "boss": {"title": "Final Challenge", "type": "mcq", "data": [{"q": "Rise Jan to May:", "options": ["19°C", "6°C", "44°C", "25°C"], "ans": 0}, {"q": "Fall May to Dec:", "options": ["20°C", "44°C", "24°C", "10°C"], "ans": 0}, {"q": "Who won the example match?", "options": ["India", "New Zealand", "Draw", "No one"], "ans": 0}, {"q": "India reached the target in:", "options": ["49 overs", "50 overs", "20 overs", "1 over"], "ans": 0}, {"q": "Same high 37°C in:", "options": ["Jul and Aug", "May and Jun", "Nov and Dec", "Jan and Feb"], "ans": 0}, {"q": "Computer tool named in the book:", "options": ["LibreOffice Calc", "A protractor only", "A set square", "A compass"], "ans": 0}]}};
+    const MEMORY_PAIRS = [{"id": 1, "val": "Bar graph"}, {"id": 1, "val": "Rectangles"}, {"id": 2, "val": "Line graph"}, {"id": 2, "val": "Joined points"}, {"id": 3, "val": "May"}, {"id": 3, "val": "44°C"}, {"id": 4, "val": "Red dots"}, {"id": 4, "val": "Wickets"}, {"id": 5, "val": "New Zealand"}, {"id": 5, "val": "251 for 7"}, {"id": 6, "val": "India"}, {"id": 6, "val": "254 for 6"}];
+    const SEQ_PROMPT = "Click the steps for drawing a line graph of monthly temperature, in order:";
+    const SEQ_STEPS = ["Mark months equally spaced on a horizontal line", "Mark temperatures on a vertical line", "Put a point above each month at that month’s temperature", "Join the points with line segments"];
+    const SORT_PROMPT = "Choose the correct group for each item:";
+    const SORT_LABELS = ["Bar graph", "Line graph"];
+    const SORT_ITEMS = [{"text": "Rectangles for each month", "bucket": "A"}, {"text": "Points joined across months", "bucket": "B"}, {"text": "Class 5 Tables and Graphs pictures", "bucket": "A"}, {"text": "Cricket total after each over", "bucket": "B"}, {"text": "Comparing five classes", "bucket": "A"}, {"text": "Temperature through the year", "bucket": "B"}];
+
+    let geKey=null, geIdx=0, geScore=0;
+    function startGame(key){
+        geKey=key; geIdx=0; geScore=0;
+        document.getElementById('geTitle').innerText = GAMES[key].title;
+        document.getElementById('geResultArea').style.display='none';
+        document.getElementById('geQuestionArea').style.display='block';
+        showScreen('gameEngineScreen');
+        geLoad();
+    }
+    function geLoad(){
+        const g = GAMES[geKey]; const item = g.data[geIdx];
+        document.getElementById('geProgress').innerText = `${geIdx+1}/${g.data.length}`;
+        document.getElementById('geQuestionText').innerText = item.q;
+        document.getElementById('geTFArea').classList.add('hidden');
+        document.getElementById('geMCQArea').classList.add('hidden');
+        document.getElementById('geInputArea').classList.add('hidden');
+        if (g.type==='tf'){
+            document.getElementById('geTFArea').classList.remove('hidden');
+            document.querySelectorAll('#geTFArea .quiz-opt').forEach(b=>{b.disabled=false; b.className='quiz-opt flex-1 py-4';});
+        } else if (g.type==='mcq'){
+            const area=document.getElementById('geMCQArea'); area.classList.remove('hidden'); area.innerHTML='';
+            item.options.forEach((opt,i)=>{ const btn=document.createElement('button'); btn.className='quiz-opt py-4 text-lg border-2'; btn.innerText=opt; btn.onclick=()=>geAnswerMCQ(i,btn); area.appendChild(btn); });
+        } else {
+            document.getElementById('geInputArea').classList.remove('hidden'); document.getElementById('geInput').value='';
+        }
+    }
+    function geNext(){
+        geIdx++;
+        const g=GAMES[geKey];
+        setTimeout(()=>{ if (geIdx<g.data.length) geLoad(); else { document.getElementById('geQuestionArea').style.display='none'; document.getElementById('geResultArea').style.display='block'; document.getElementById('geFinalScore').innerText=geScore; document.getElementById('geFinalTotal').innerText=g.data.length; } }, 1300);
+    }
+    function geAnswerTF(guess){
+        const item = GAMES[geKey].data[geIdx];
+        document.querySelectorAll('#geTFArea .quiz-opt').forEach(b=>b.disabled=true);
+        if (guess===item.ans){ showToast('Correct! ✅',900); geScore++; }
+        else showToast(`Wrong! Answer: ${item.ans?'True':'False'}`,1300,false);
+        geNext();
+    }
+    function geAnswerMCQ(i,btn){
+        const item = GAMES[geKey].data[geIdx];
+        document.querySelectorAll('#geMCQArea .quiz-opt').forEach(b=>b.disabled=true);
+        if (i===item.ans){ btn.classList.add('bg-green-100','border-green-500'); showToast('Correct! 🎉',900); geScore++; }
+        else { btn.classList.add('bg-red-100','border-red-500'); document.querySelectorAll('#geMCQArea .quiz-opt')[item.ans].classList.add('bg-green-100','border-green-500'); showToast('Wrong!',900,false); }
+        geNext();
+    }
+    function geAnswerInput(){
+        const item = GAMES[geKey].data[geIdx];
+        const v = document.getElementById('geInput').value.trim().toLowerCase().replace(/\s/g,'');
+        let ok=false;
+        const answers = Array.isArray(item.ans) ? item.ans : [item.ans];
+        answers.forEach(a=>{ const as=String(a).toLowerCase().replace(/\s/g,''); if (as===v) ok=true; const af=parseFloat(a), vf=parseFloat(v); if(!isNaN(af)&&!isNaN(vf)&&Math.abs(af-vf)<0.01) ok=true; });
+        if (ok){ showToast('Correct! ✅',900); geScore++; } else showToast(`Incorrect. Answer: ${answers[0]}`,1600,false);
+        geNext();
+    }
+
+    let memFlipped=[], memMatched=0, memMoves=0;
+    function initMemory(){
+        const grid = document.getElementById('memoryGrid'); grid.innerHTML='';
+        memFlipped=[]; memMatched=0; memMoves=0;
+        document.getElementById('memoryMoves').innerText = 'Moves: 0';
+        let shuffled = [...MEMORY_PAIRS].sort(()=>0.5-Math.random());
+        shuffled.forEach(item=>{ const card=document.createElement('div'); card.className='memory-card text-xs font-bold'; card.dataset.id=item.id; card.innerHTML=`<div class="content">${item.val}</div>`; card.onclick=()=>flipMemCard(card); grid.appendChild(card); });
+    }
+    function flipMemCard(card){
+        if (memFlipped.length<2 && !card.classList.contains('revealed') && !card.classList.contains('matched')) {
+            card.classList.add('revealed'); memFlipped.push(card);
+            if (memFlipped.length===2) { memMoves++; document.getElementById('memoryMoves').innerText = `Moves: ${memMoves}`; setTimeout(checkMemMatch, 700); }
+        }
+    }
+    function checkMemMatch(){
+        const [c1,c2] = memFlipped;
+        if (c1.dataset.id===c2.dataset.id) { c1.classList.replace('revealed','matched'); c2.classList.replace('revealed','matched'); memMatched+=2; if (memMatched===MEMORY_PAIRS.length) showToast('Great! Game completed! 🏆'); }
+        else { c1.classList.remove('revealed'); c2.classList.remove('revealed'); }
+        memFlipped = [];
+    }
+    initMemory();
+
+    let seqNext=0, seqOrder=[];
+    function initSeq(){
+        seqNext = 0;
+        document.getElementById('seqPrompt').innerText = SEQ_PROMPT;
+        seqOrder = SEQ_STEPS.map((t,i)=>({t,i})).sort(()=>0.5-Math.random());
+        const c = document.getElementById('seqSteps'); c.innerHTML=''; document.getElementById('seqMsg').innerText='';
+        seqOrder.forEach(item=>{ const div=document.createElement('div'); div.className='step-item'; div.innerText=item.t; div.onclick=()=>pickSeq(item.i,div); c.appendChild(div); });
+    }
+    function pickSeq(i, el) {
+        if (i === seqNext) { el.classList.add('correct'); el.onclick=null; seqNext++; if (seqNext===SEQ_STEPS.length){ document.getElementById('seqMsg').innerText='Great! Correct order! 🏆'; showToast('Done! 🎉'); } }
+        else showToast('Wrong order, try again.', 1500, false);
+    }
+    initSeq();
+
+    function initSort(){
+        document.getElementById('sortPrompt').innerText = SORT_PROMPT;
+        document.getElementById('sortScoreMsg').innerText = '';
+        const list = document.getElementById('sortList'); list.innerHTML='';
+        SORT_ITEMS.forEach((item,i)=>{
+            const div = document.createElement('div'); div.className='sort-item';
+            div.innerHTML = `<span class="text-left font-semibold text-sm">${item.text}</span>
+                <span class="flex gap-2">
+                <button class="quiz-opt px-3 py-1 text-sm" onclick="checkSort(${i}, 'A', this)">${SORT_LABELS[0]}</button>
+                <button class="quiz-opt px-3 py-1 text-sm" onclick="checkSort(${i}, 'B', this)">${SORT_LABELS[1]}</button>
+                </span>`;
+            list.appendChild(div);
+        });
+    }
+    function checkSort(i, guess, btn){
+        if (guess === SORT_ITEMS[i].bucket) { btn.classList.add('bg-green-100','border-green-500'); showToast('Correct! ✅',900); }
+        else { btn.classList.add('bg-red-100','border-red-500'); showToast('Incorrect!',900,false); }
+        btn.parentElement.querySelectorAll('button').forEach(b=>b.disabled=true);
+    }
+    initSort();
+
+    let selL=null, selR=null;
+    function selectMatchItem(side, el) {
+        if (el.classList.contains('matched')) return;
+        document.querySelectorAll(`#match-${side} .match-item:not(.matched)`).forEach(i=>i.classList.remove('selected'));
+        el.classList.add('selected');
+        if (side==='left') selL=el; else selR=el;
+        if (selL && selR) {
+            if (selL.dataset.id===selR.dataset.id) { selL.className='match-item matched'; selR.className='match-item matched'; showToast('Correct! ✅',1000); }
+            else { showToast('Incorrect!',1000,false); selL.classList.remove('selected'); selR.classList.remove('selected'); }
+            selL=null; selR=null;
+        }
+    }
+    function resetMatch() { document.querySelectorAll('.match-item').forEach(el=>el.className='match-item'); selL=null; selR=null; }
+
+    const quizData = [{"q": "A bar graph uses:", "options": ["Points only", "Rectangles", "Angles", "Letters"], "ans": 1}, {"q": "A line graph is made by:", "options": ["Joining points", "Only bars", "A protractor", "Percent"], "ans": 0}, {"q": "Hottest Jan–Jun month:", "options": ["January", "May", "June", "February"], "ans": 1}, {"q": "May high:", "options": ["42°C", "44°C", "41°C", "25°C"], "ans": 1}, {"q": "March to April rise:", "options": ["6°C", "4°C", "8°C", "2°C"], "ans": 0}, {"q": "July and August highs:", "options": ["Both 37°C", "44 and 41", "24 and 26", "Different"], "ans": 0}, {"q": "Red dots mark:", "options": ["Wickets", "Fours", "Overs left", "Drinks"], "ans": 0}, {"q": "NZ score:", "options": ["251 for 7", "254 for 6", "200", "300"], "ans": 0}, {"q": "Who won?", "options": ["India", "New Zealand", "Draw", "No result"], "ans": 0}, {"q": "Best for change with time:", "options": ["Line graph", "Only a list of words", "A cube", "A set square"], "ans": 0}];
+    let qIdx=0, qScore=0;
+    function initQuiz() { qIdx=0; qScore=0; document.getElementById('quizResultArea').style.display='none'; document.getElementById('quizQuestionArea').style.display='block'; loadQuestion(); }
+    function loadQuestion() {
+        document.getElementById('quizProgress').innerText = `Question ${qIdx+1} / ${quizData.length}`;
+        const qD = quizData[qIdx];
+        document.getElementById('questionText').innerText = `${qIdx+1}. ${qD.q}`;
+        const og = document.getElementById('optionsGrid'); og.innerHTML='';
+        qD.options.forEach((opt,i)=>{ const btn=document.createElement('button'); btn.className='quiz-opt py-4 text-lg border-2 hover:bg-gray-100 transition'; btn.innerText=opt; btn.onclick=()=>checkQuiz(i,btn); og.appendChild(btn); });
+    }
+    function checkQuiz(sIdx, btn) {
+        const cIdx = quizData[qIdx].ans; const btns = document.querySelectorAll('#optionsGrid .quiz-opt'); btns.forEach(b=>b.disabled=true);
+        if (sIdx===cIdx) { btn.classList.add('bg-green-100','border-green-500'); qScore++; showToast('Correct! 🎉',800); }
+        else { btn.classList.add('bg-red-100','border-red-500'); btns[cIdx].classList.add('bg-green-100','border-green-500'); showToast('Wrong!',800,false); }
+        setTimeout(()=>{ qIdx++; if (qIdx<quizData.length) loadQuestion(); else { document.getElementById('quizQuestionArea').style.display='none'; document.getElementById('quizResultArea').style.display='block'; document.getElementById('finalScore').innerText=qScore; document.getElementById('quizProgress').innerText='Finished'; } }, 1200);
+    }
+
+    function downloadPDF() {
+        const element = document.getElementById('printableQP');
+        html2pdf().set({ margin:15, filename:'Std6_Maths_Lesson12_DataPictures_Test.pdf', html2canvas:{scale:2}, jsPDF:{unit:'mm',format:'a4',orientation:'portrait'} }).from(element).save();
+    }
+</script>
+</body>
